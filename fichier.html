@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestion des Étudiants</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=IBM+Plex+Mono:wght@400;600&display=swap');
+
+    :root {
+      --bg: #0d0f14;
+      --surface: #161a24;
+      --border: #2a2f3e;
+      --accent: #e8c547;
+      --accent2: #5bc4a0;
+      --text: #dde3f0;
+      --muted: #6b7592;
+      --error: #e85447;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'IBM Plex Mono', monospace;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      letter-spacing: .08em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    header p {
+      color: var(--muted);
+      font-size: .8rem;
+      margin-top: .4rem;
+      letter-spacing: .15em;
+    }
+
+    /* ---- Menu ---- */
+    nav {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: .75rem;
+      max-width: 900px;
+      margin: 0 auto 2rem;
+    }
+    nav button {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: inherit;
+      font-size: .78rem;
+      padding: .75rem 1rem;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color .2s, color .2s, background .2s;
+      border-radius: 4px;
+    }
+    nav button:hover { border-color: var(--accent); color: var(--accent); background: #1c2030; }
+    nav button .num {
+      display: block;
+      font-size: .65rem;
+      color: var(--accent2);
+      margin-bottom: .25rem;
+      letter-spacing: .2em;
+    }
+
+    /* ---- Panel ---- */
+    #panel {
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.5rem;
+    }
+    #panel h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      color: var(--accent);
+      margin-bottom: 1.2rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: .6rem;
+    }
+
+    .form-row { display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: .8rem; }
+    .form-row input {
+      flex: 1;
+      min-width: 140px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: inherit;
+      font-size: .82rem;
+      padding: .55rem .8rem;
+      border-radius: 4px;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .form-row input:focus { border-color: var(--accent2); }
+    .form-row input::placeholder { color: var(--muted); }
+
+    .btn-action {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      font-family: inherit;
+      font-size: .82rem;
+      font-weight: 600;
+      padding: .55rem 1.2rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: opacity .2s;
+    }
+    .btn-action:hover { opacity: .85; }
+
+    /* ---- Messages ---- */
+    .msg {
+      min-height: 1.6rem;
+      font-size: .82rem;
+      margin-bottom: .8rem;
+      padding: .4rem .8rem;
+      border-radius: 4px;
+      transition: all .3s;
+    }
+    .msg.success { background: rgba(91,196,160,.12); color: var(--accent2); border-left: 3px solid var(--accent2); }
+    .msg.error   { background: rgba(232,84,71,.12);  color: var(--error);   border-left: 3px solid var(--error); }
+
+    /* ---- Table résultat ---- */
+    #resultat { margin-top: 1rem; overflow-x: auto; }
+    #resultat table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .8rem;
+    }
+    #resultat th {
+      background: var(--bg);
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      font-size: .68rem;
+      padding: .6rem .8rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    #resultat td {
+      padding: .55rem .8rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+    }
+    #resultat tr:last-child td { border-bottom: none; }
+    #resultat tr:hover td { background: rgba(232,197,71,.04); }
+    .vide { color: var(--muted); font-size: .85rem; padding: .5rem 0; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Gestion des Étudiants</h1>
+ 
+</header>
+
+<!-- ===== MENU 10 FONCTIONS ===== -->
+<nav>
+  <button onclick="showPanel(1)"><span class="num">01 //</span>Ajouter Étudiant</button>
+  <button onclick="showPanel(2)"><span class="num">02 //</span>Supprimer Étudiant</button>
+  <button onclick="showPanel(3)"><span class="num">03 //</span>Liste Étudiants</button>
+  <button onclick="showPanel(4)"><span class="num">04 //</span>Ajouter Note</button>
+  <button onclick="showPanel(5)"><span class="num">05 //</span>Supprimer Note</button>
+  <button onclick="showPanel(6)"><span class="num">06 //</span>Liste des Notes</button>
+  <button onclick="showPanel(7)"><span class="num">07 //</span>Notes d'un Étudiant</button>
+  <button onclick="showPanel(8)"><span class="num">08 //</span>Notes + Moyennes</button>
+  <button onclick="showPanel(9)"><span class="num">09 //</span>Moyenne d'un Étudiant</button>
+  <button onclick="showPanel(10)"><span class="num">10 //</span>Classement Mérite</button>
+</nav>
+
+<!-- ===== PANNEAU DYNAMIQUE ===== -->
+<div id="panel">
+  <h2 id="panel-title">Sélectionnez une option</h2>
+  <div id="message" class="msg"></div>
+  <div id="form-zone"></div>
+  <div id="resultat"></div>
+</div>
+
+<script src="fichier.js"></script>
+<script>
+  function showPanel(num) {
+    const titre = document.getElementById("panel-title");
+    const form  = document.getElementById("form-zone");
+    const res   = document.getElementById("resultat");
+    res.innerHTML = "";
+
+    const titres = {
+      1:"Ajouter un Étudiant", 2:"Supprimer un Étudiant",
+      3:"Liste des Étudiants", 4:"Ajouter une Note",
+      5:"Supprimer une Note", 6:"Liste de toutes les Notes",
+      7:"Notes d'un Étudiant", 8:"Notes avec Moyennes",
+      9:"Moyenne d'un Étudiant", 10:"Classement par Mérite"
+    };
+    titre.textContent = titres[num];
+
+    switch(num) {
+
+      // 1 — Ajouter étudiant
+      case 1:
+        form.innerHTML = `
+          <div class="form-row">
+            <input id="nom"    placeholder="Nom" />
+            <input id="prenom" placeholder="Prénom" />
+            <input id="email"  placeholder="Email" />
+          </div>
+          <button class="btn-action" onclick="
+            const n=document.getElementById('nom').value.trim();
+            const p=document.getElementById('prenom').value.trim();
+            const e=document.getElementById('email').value.trim();
+            if(!n||!p){afficherMessage('❌ Nom et prénom requis.');return;}
+            ajouterEtudiant(n,p,e);
+            afficherResultat(listeEtudiants(),['id','nom','prenom','email']);
+          ">Ajouter</button>`;
+        break;
+
+      // 2 — Supprimer étudiant
+      case 2:
+        form.innerHTML = `
+          <div class="form-row">
+            <input id="idEtud" type="number" placeholder="ID étudiant" />
+          </div>
+          <button class="btn-action" onclick="
+            const id=parseInt(document.getElementById('idEtud').value);
+            if(isNaN(id)){afficherMessage('❌ ID invalide.');return;}
+            supprimerEtudiant(id);
+            afficherResultat(listeEtudiants(),['id','nom','prenom','email']);
+          ">Supprimer</button>`;
+        break;
+
+      // 3 — Liste étudiants
+      case 3:
+        form.innerHTML = "";
+        afficherResultat(listeEtudiants(), ["id","nom","prenom","email"]);
+        break;
+
+      // 4 — Ajouter note
+      case 4:
+        form.innerHTML = `
+          <div class="form-row">
+            <input id="etudId"  type="number" placeholder="ID étudiant" />
+            <input id="matiere" placeholder="Matière" />
+            <input id="valeur"  type="number" min="0" max="20" placeholder="Note /20" />
+          </div>
+          <button class="btn-action" onclick="
+            const id=parseInt(document.getElementById('etudId').value);
+            const m=document.getElementById('matiere').value.trim();
+            const v=parseFloat(document.getElementById('valeur').value);
+            if(isNaN(id)||!m||isNaN(v)){afficherMessage('❌ Champs invalides.');return;}
+            ajouterNote(id,m,v);
+            afficherResultat(listeNotes(),['id','etudiant','matiere','valeur']);
+          ">Ajouter Note</button>`;
+        break;
+
+      // 5 — Supprimer note
+      case 5:
+        form.innerHTML = `
+          <div class="form-row">
+            <input id="idNote" type="number" placeholder="ID note" />
+          </div>
+          <button class="btn-action" onclick="
+            const id=parseInt(document.getElementById('idNote').value);
+            if(isNaN(id)){afficherMessage('❌ ID invalide.');return;}
+            supprimerNote(id);
+            afficherResultat(listeNotes(),['id','etudiant','matiere','valeur']);
+          ">Supprimer</button>`;
+        break;
+
+      // 6 — Liste notes
+      case 6:
+        form.innerHTML = "";
+        afficherResultat(listeNotes(), ["id","etudiant","matiere","valeur"]);
+        break;
+
+      // 7 — Notes d'un étudiant
+      case 7:
+        form.innerHTML = `
+          <div class="form-row">
+            <input id="etudId7" type="number" placeholder="ID étudiant" />
+          </div>
+          <button class="btn-action" onclick="
+            const id=parseInt(document.getElementById('etudId7').value);
+            if(isNaN(id)){afficherMessage('❌ ID invalide.');return;}
+            const notes=listeNotesEtudiant(id);
+            afficherResultat(notes,['id','matiere','valeur']);
+          ">Afficher</button>`;
+        break;
+
+      // 8 — Notes + moyennes
+      case 8:
+        form.innerHTML = "";
+        afficherResultat(
+          listeAvecMoyennes().map(e=>({id:e.id, nom:e.nom, prenom:e.prenom, moyenne:e.moyenne})),
+          ["id","nom","prenom","moyenne"]
+        );
+        break;
+
+      // 9 — Moyenne d'un étudiant
+      case 9:
+        form.innerHTML = `
+          <div class="form-row">
+            <input id="etudId9" type="number" placeholder="ID étudiant" />
+          </div>
+          <button class="btn-action" onclick="
+            const id=parseInt(document.getElementById('etudId9').value);
+            if(isNaN(id)){afficherMessage('❌ ID invalide.');return;}
+            const moy=moyenneEtudiant(id);
+            const etud=listeEtudiants().find(e=>e.id===id);
+            if(moy===null){afficherMessage('❌ Étudiant sans notes ou introuvable.');return;}
+            document.getElementById('resultat').innerHTML=
+              '<p style=&quot;color:var(--accent2);font-size:1.1rem;padding:.5rem 0&quot;>'+
+              (etud?etud.prenom+' '+etud.nom:'Étudiant '+id)+' → Moyenne : <strong>'+moy+'/20</strong></p>';
+          ">Calculer</button>`;
+        break;
+
+      // 10 — Classement mérite
+      case 10:
+        form.innerHTML = "";
+        afficherResultat(
+          classementMerite().map(e=>({rang:e.rang, nom:e.nom, prenom:e.prenom, moyenne:e.moyenne})),
+          ["rang","nom","prenom","moyenne"]
+        );
+        break;
+    }
+  }
+</script>
+</body>
+</html>
